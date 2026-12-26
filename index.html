@@ -30,7 +30,7 @@
 /* אותו עיצוב כמו הנגן שבטלפון של הגן: ראשי בהיר עם טיפה צבע לפי מה שמתנגן, ומסך ניגון כהה בצבעי האוסף. */
 :root{
   color-scheme:light;
-  --page:#F2F2F7; --ink:#1C1C1E; --mut:#6E6E73; --dim:#515157; --acc:#00567A;
+  --page:#F2F2F7; --ink:#2A4A60; --mut:#586C7C; --dim:#415A6C; --acc:#00567A;
   --fill:rgba(120,120,128,.13); --line:rgba(60,60,67,.18); --veil:rgba(255,255,255,.65);
   --glass:rgba(255,255,255,.16); --soft:#E4EFF4; --gold:#E09A12;
   --ease:cubic-bezier(.22,.8,.24,1);
@@ -121,7 +121,7 @@ svg.i.star.f{stroke:currentColor; stroke-width:1.4}
 .song .t{flex:1; min-width:0; font-size:19px; font-weight:600; line-height:1.2}
 .song .d{font-size:15px; color:var(--mut)}
 .song svg{width:19px; height:19px; color:var(--gold)}
-.on .song .t{font-weight:800; color:var(--acc)}
+.on .song{background:var(--soft)} .on .song .t{font-weight:800; color:var(--acc)}
 .bars{display:flex; align-items:flex-end; justify-content:space-between; width:20px; height:20px}
 .bars i{width:4px; height:100%; border-radius:2px; background:var(--acc); transform:scaleY(.35); transform-origin:bottom}
 .bars i:nth-child(2){transform:scaleY(.6)}
@@ -200,7 +200,7 @@ input[type=range]::-moz-range-thumb{width:17px; height:17px; border-radius:50%; 
 #sheet .box::before{content:""; display:block; width:38px; height:5px; border-radius:3px; background:#C4C4C8; margin:0 auto}
 #sheet h2{font-size:21px; font-weight:800; padding:12px 4px}
 #sheet .card button{width:100%; min-height:52px; padding:8px 16px; font-size:17px} #sheet .card .sel button{font-weight:700; color:var(--acc)}
-#toast{position:fixed; z-index:50; top:calc(28px + var(--top)); inset-inline:20px; margin-inline:auto; width:fit-content; max-width:calc(100% - 40px); background:rgba(28,28,30,.92); color:#fff; border-radius:22px; padding:11px 20px; font-size:15px; font-weight:600; text-align:center; opacity:0; transform:translateY(-8px); transition:.2s; pointer-events:none}
+#toast{position:fixed; z-index:50; top:calc(28px + var(--top)); inset-inline:20px; margin-inline:auto; width:fit-content; max-width:calc(100% - 40px); background:rgba(42,74,96,.96); color:#fff; border-radius:22px; padding:11px 20px; font-size:15px; font-weight:600; text-align:center; opacity:0; transform:translateY(-8px); transition:.2s; pointer-events:none}
 #toast.show{opacity:1; transform:none}
 
 button:active{opacity:.6}
