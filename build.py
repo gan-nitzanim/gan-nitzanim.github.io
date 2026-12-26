@@ -9,7 +9,7 @@
 import json, os, shutil, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(os.path.dirname(HERE), "שירים אחרי איחוד")
+SRC = os.path.join(os.path.dirname(os.path.dirname(HERE)), "שירים אחרי איחוד")   # the site is in תשתית/אתר; the songs stay at the top
 AUDIO = os.path.join(HERE, "audio")
 
 # (מזהה באנגלית לכתובת, שם הקובץ במקור, השם שמוצג ברשימה)
