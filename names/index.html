@@ -27,6 +27,7 @@ button,a{font:inherit; color:inherit; border:none; background:none; cursor:point
 #play{padding:0; font-size:22px; font-weight:800}
 #play i{display:grid; place-items:center; width:min(190px,27vh); height:min(190px,27vh); min-width:112px; min-height:112px; margin:0 auto 10px; border-radius:50%; background:linear-gradient(145deg,var(--c1),var(--c2)); color:#fff; box-shadow:0 12px 30px rgba(42,74,96,.25)}
 #play svg{width:46%; height:46%; fill:currentColor}
+#play.wait i{opacity:.55}
 #play.live i{animation:beat 1.6s ease-in-out infinite}
 @keyframes beat{50%{transform:scale(1.045)}}
 .from{font-size:18px; color:var(--mut)}
@@ -65,7 +66,7 @@ button:active,a:active{opacity:.65}
   <p class="tip" id="how"></p>
   <div class="small"><button id="again">חזרה לשירים</button><button id="copy">וואטסאפ לא נפתח?</button></div>
 </main>
-<audio id="audio" preload="none"></audio>
+<audio id="audio" preload="auto"></audio>
 <script>
 'use strict';
 const $ = id => document.getElementById(id), audio = $('audio');
@@ -77,21 +78,25 @@ try { names = JSON.parse(get('names')) || {}; } catch (e) {}
 
 /* ---------- השמעה: כמה שירים בקובץ אחד, וקופצים למקום של השיר ---------- */
 function jump(t) { target = t; try { audio.currentTime = t; } catch (e) {} }
-function play() {
-  const s = songs[at]; heard = true; trouble = false;
+function ready() {                                              /* מכין את השיר שעל המסך, בלי להשמיע */
+  const s = songs[at]; trouble = false;
   if (file !== s.f || audio.error) { file = s.f; target = s.s; audio.src = '../audio/' + s.f + '.mp3#t=' + s.s; }
   if (loaded !== s) { loaded = s; jump(s.s); }
+}
+function play() {
+  ready(); heard = true;
   const p = audio.play(); if (p) p.catch(() => {}); paint();
 }
 function tick() {
   if (!loaded) return;
-  if (target != null) { if (Math.abs(audio.currentTime - target) < 1.5 && !audio.seeking) target = null; else return; }
+  if (target != null) { if (Math.abs(audio.currentTime - target) < 1.5 && !audio.seeking) { target = null; paint(); } else return; }
   if (audio.currentTime >= loaded.e - .05) { audio.pause(); jump(loaded.s); }
 }
+const busy = () => !audio.paused && loaded === songs[at] && !trouble && (target != null || audio.readyState < 3);
 function paint() {
-  const live = !audio.paused && loaded === songs[at];
-  $('play').innerHTML = '<i>' + (live ? PAUSE : PLAY) + '</i>' + (trouble ? 'אין חיבור לאינטרנט' : live ? 'עצירה' : 'לשמוע את השיר');
-  $('play').classList.toggle('live', live);
+  const live = !audio.paused && loaded === songs[at], wait = busy();
+  $('play').innerHTML = '<i>' + (live ? PAUSE : PLAY) + '</i>' + (trouble ? 'אין חיבור לאינטרנט' : wait ? 'רגע, השיר נטען…' : live ? 'עצירה' : 'לשמוע את השיר');
+  $('play').classList.toggle('live', live && !wait); $('play').classList.toggle('wait', wait);
 }
 
 /* ---------- מסכים ---------- */
@@ -105,7 +110,7 @@ function show(i) {
   m.setProperty('--c1', s.a.c[0]); m.setProperty('--c2', s.a.c[1]);
   $('step').textContent = 'שיר ' + (at + 1) + ' מתוך ' + songs.length; $('bar').style.width = (at + 1) / songs.length * 100 + '%';
   $('from').textContent = 'מתוך: ' + s.a.name; $('name').value = names[s.id] || ''; $('back').style.visibility = at ? '' : 'hidden';
-  $('finish').hidden = !written().length; paint();
+  $('finish').hidden = !written().length; if (!heard) ready(); paint();
 }
 function to(i) {
   const was = heard; audio.pause(); $('name').blur(); history.pushState({ i }, ''); show(i);
@@ -119,7 +124,7 @@ function finish() {
   $('send').hidden = !n; $('copy').hidden = true; $('how').textContent = n ? 'ייפתח וואטסאפ עם הודעה מוכנה. לבחור למי לשלוח, וללחוץ שליחה' : '';
   if (n) $('send').href = 'https://wa.me/?text=' + encodeURIComponent(text());
 }
-$('play').onclick = () => !audio.paused && loaded === songs[at] ? audio.pause() : play();
+$('play').onclick = () => busy() ? 0 : !audio.paused && loaded === songs[at] ? audio.pause() : play();
 $('name').oninput = () => { names[songs[at].id] = $('name').value; put('names', JSON.stringify(names)); $('finish').hidden = !written().length; };
 $('name').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); to(at + 1); } };
 $('next').onclick = () => to(at + 1);
@@ -129,7 +134,7 @@ $('again').onclick = () => { const i = songs.findIndex(s => !(names[s.id] || '')
 $('send').onclick = () => { $('thanks').textContent = 'תודה!'; $('sum').textContent = 'אם ההודעה נשלחה בוואטסאפ, סיימנו.'; $('copy').hidden = false; };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(text()); $('how').textContent = 'השמות הועתקו. לפתוח וואטסאפ לבד, להדביק בהודעה ולשלוח'; } catch (e) { $('how').textContent = 'לא הצלחתי להעתיק'; } };
 addEventListener('popstate', e => { if (e.state && songs.length) { audio.pause(); show(e.state.i); } });
-['play', 'pause'].forEach(e => audio.addEventListener(e, paint));
+['play', 'pause', 'playing', 'waiting', 'canplay'].forEach(e => audio.addEventListener(e, paint));
 ['timeupdate', 'seeked'].forEach(e => audio.addEventListener(e, tick));
 audio.addEventListener('ended', () => { if (loaded) jump(loaded.s); paint(); });
 audio.addEventListener('loadedmetadata', () => { if (target != null && Math.abs(audio.currentTime - target) > 1) jump(target); });
